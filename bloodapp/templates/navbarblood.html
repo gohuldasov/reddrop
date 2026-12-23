@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedDrop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'assets/css/reddrop.css' %}">
+</head>
+<body>
+
+{% if messages %}
+<div id="django-messages" hidden>
+  {% for message in messages %}
+  <li data-tags="{{ message.tags }}">{{ message }}</li>
+  {% endfor %}
+</div>
+{% endif %}
+
+<nav class="rd-nav">
+  <div class="container">
+    <div class="rd-nav__inner">
+      <a href="{% url 'userindex' %}" class="rd-nav__logo">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z"/></svg>
+        Red<span>Drop</span>
+      </a>
+      <ul class="rd-nav__links" id="navLinks">
+        <li><a href="{% url 'userindex' %}">Home</a></li>
+        <li><a href="{% url 'bloodtype' %}">Blood Types</a></li>
+        <li class="has-drop">
+          <a href="javascript:;">Donate</a>
+          <ul class="drop">
+            <li><a href="{% url 'donation' %}">Donate Blood</a></li>
+            <li><a href="{% url 'request' %}">Request Blood</a></li>
+          </ul>
+        </li>
+        <li class="has-drop">
+          <a href="javascript:;">History</a>
+          <ul class="drop">
+            <li><a href="{% url 'donationhistory' %}">Donation History</a></li>
+            <li><a href="{% url 'requesthistory' %}">Request History</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="rd-nav__actions">
+        <a href="{% url 'bloodtype' %}" class="btn btn-ghost btn-sm">← Back</a>
+        <a href="{% url 'signout' %}" class="btn btn-outline btn-sm">Log out</a>
+      </div>
+      <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+{% block main_block %}{% endblock %}
+
+<footer class="rd-footer">
+  <div class="container">
+    <div class="rd-footer__logo">Red<span>Drop</span></div>
+    <div class="rd-footer__copy">© {% now "Y" %} RedDrop. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const hidden = document.getElementById('django-messages');
+  if(!hidden) return;
+  const items = hidden.querySelectorAll('li');
+  if(!items.length) return;
+  const container = document.createElement('div');
+  container.className = 'rd-toast-container';
+  document.body.appendChild(container);
+  items.forEach(function(item){
+    const tags = item.dataset.tags||'';
+    const cls  = tags.includes('error')?'error':tags.includes('success')?'success':'info';
+    const toast = document.createElement('div');
+    toast.className = 'rd-toast '+cls;
+    toast.innerHTML='<span class="rd-toast-icon">'+(cls==='error'?'✕':'✓')+'</span><div class="rd-toast-body"><div class="rd-toast-title">'+item.textContent+'</div></div><button class="rd-toast-close" onclick="this.closest(\'.rd-toast\').remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function(){ toast.remove();},5000);
+  });
+})();
+</script>
+</body>
+</html>

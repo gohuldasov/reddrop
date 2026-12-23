@@ -1,0 +1,93 @@
+{%extends "navbaradmin.html"%}
+{% load static %}
+{%block main_block%}
+
+<div style="padding:56px 0 100px;">
+  <div class="container">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:#FEF3C7;color:#92400E;font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:14px;">
+          Pending Review
+        </div>
+        <h1 style="font-size:clamp(1.5rem,3vw,2rem);font-weight:800;letter-spacing:-.03em;margin-bottom:8px;">Blood Requests</h1>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.65;max-width:460px;">Review incoming blood requests from users. Approve or reject based on current stock and urgency.</p>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div id="django-messages" hidden>
+      {% for message in messages %}
+      <li data-tags="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="rd-table-wrapper" style="overflow-x:auto;">
+      <table class="rd-table">
+        <thead>
+          <tr>
+            <th>Requested By</th>
+            <th>Patient</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Reason</th>
+            <th>Blood Group</th>
+            <th>Units</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr>
+            <td style="font-weight:600;">{{ i.request_by }}</td>
+            <td>{{ i.patient_name }}</td>
+            <td>{{ i.patient_age }}</td>
+            <td style="text-transform:capitalize;">{{ i.gender }}</td>
+            <td>{{ i.reason }}</td>
+            <td><span style="font-weight:700;color:var(--red);font-family:'Syne',sans-serif;">{{ i.bloodgroup }}</span></td>
+            <td>{{ i.unit }}</td>
+            <td style="white-space:nowrap;">{{ i.date }}</td>
+            <td>
+              {% if i.status == 'Approved' %}
+              <span class="badge badge-green">{{ i.status }}</span>
+              {% elif i.status == 'Rejected' %}
+              <span class="badge badge-red">{{ i.status }}</span>
+              {% else %}
+              <span class="badge badge-amber">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if i.status == 'Pending' %}
+              <div style="display:flex;gap:6px;">
+                <a href="{% url 'requestaccept' i.id %}" class="btn btn-sm" style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;padding:6px 14px;font-size:.78rem;">
+                  Approve
+                </a>
+                <a href="{% url 'requestreject' i.id %}" class="btn btn-sm" style="background:var(--red-light);color:var(--red);border:1px solid var(--red-mid);padding:6px 14px;font-size:.78rem;">
+                  Reject
+                </a>
+              </div>
+              {% else %}
+              <span style="color:var(--muted);font-size:.82rem;">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" style="text-align:center;padding:72px 24px;color:var(--muted);">
+              <div style="font-size:2rem;margin-bottom:12px;">📋</div>
+              <div style="font-weight:600;margin-bottom:4px;color:var(--ink);">No pending requests</div>
+              <div style="font-size:.85rem;">All requests have been reviewed.</div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+{%endblock%}

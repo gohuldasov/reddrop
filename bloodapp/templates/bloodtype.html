@@ -1,0 +1,112 @@
+{%extends "navbarindex.html"%}
+{% load static %}
+{%block main_block%}
+
+<div style="padding:64px 0 100px;">
+  <div class="container">
+
+    <!-- Page header -->
+    <div style="margin-bottom:48px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:var(--red-light);color:var(--red);font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:16px;">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z"/></svg>
+        Blood Types
+      </div>
+      <h1 style="font-size:clamp(1.8rem,4vw,2.4rem);font-weight:800;letter-spacing:-.04em;margin-bottom:12px;line-height:1.15;">Every type matters.<br>Find yours.</h1>
+      <p style="color:var(--muted);font-size:1rem;line-height:1.75;max-width:500px;">Each blood type plays a unique role in saving lives. Learn what makes yours special and how you can help.</p>
+    </div>
+
+    <!-- Intro banner -->
+    <div style="background:linear-gradient(135deg,#111827,#1f2937);border-radius:var(--radius-lg);padding:48px 44px;margin-bottom:48px;display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;">
+      <div style="color:#fff;max-width:520px;">
+        <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:12px;line-height:1.3;">
+          Your blood type can save lives
+        </h2>
+        <p style="opacity:.7;font-size:.92rem;line-height:1.8;margin-bottom:24px;">
+          Every blood type can help in different ways. Discover how your unique blood type contributes to saving patients who count on lifesaving transfusions every single day.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="{% url 'donation' %}" class="btn btn-primary">Donate Blood</a>
+          <a href="{% url 'request' %}" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);">Request Blood</a>
+        </div>
+      </div>
+      <img src="{% static 'assets/images/blood-emblem.jpg' %}" alt="Blood cells emblem" style="height:130px;width:130px;object-fit:cover;border-radius:var(--radius-lg);box-shadow:0 16px 40px rgba(0,0,0,.35);flex-shrink:0;">
+    </div>
+
+    <!-- Section label -->
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px;">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--ink);">Select your blood type</h2>
+      <div style="flex:1;height:1px;background:var(--border);"></div>
+    </div>
+
+    <!-- Blood type grid -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;">
+
+      <a href="{% url 'opositive' %}" class="blood-card">
+        <div class="blood-card__type">O<sup style="font-size:.85rem;">+</sup></div>
+        <div class="blood-card__label">O Positive</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Most common · Universal donor for Rh+</div>
+      </a>
+
+      <a href="{% url 'onegative' %}" class="blood-card">
+        <div class="blood-card__type">O<sup style="font-size:.85rem;">−</sup></div>
+        <div class="blood-card__label">O Negative</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Universal donor · Most critical type</div>
+      </a>
+
+      <a href="{% url 'apositive' %}" class="blood-card">
+        <div class="blood-card__type">A<sup style="font-size:.85rem;">+</sup></div>
+        <div class="blood-card__label">A Positive</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">2nd most common · Plasma donor</div>
+      </a>
+
+      <a href="{% url 'anegative' %}" class="blood-card">
+        <div class="blood-card__type">A<sup style="font-size:.85rem;">−</sup></div>
+        <div class="blood-card__label">A Negative</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Rare type · High demand</div>
+      </a>
+
+      <a href="{% url 'bpositive' %}" class="blood-card">
+        <div class="blood-card__type">B<sup style="font-size:.85rem;">+</sup></div>
+        <div class="blood-card__label">B Positive</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Common type · Platelet donor</div>
+      </a>
+
+      <a href="{% url 'bnegative' %}" class="blood-card">
+        <div class="blood-card__type">B<sup style="font-size:.85rem;">−</sup></div>
+        <div class="blood-card__label">B Negative</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Less common · Versatile donor</div>
+      </a>
+
+      <a href="{% url 'abpositive' %}" class="blood-card">
+        <div class="blood-card__type">AB<sup style="font-size:.85rem;">+</sup></div>
+        <div class="blood-card__label">AB Positive</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Universal recipient · Plasma donor</div>
+      </a>
+
+      <a href="{% url 'abnegative' %}" class="blood-card">
+        <div class="blood-card__type">AB<sup style="font-size:.85rem;">−</sup></div>
+        <div class="blood-card__label">AB Negative</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:6px;line-height:1.5;">Rarest type · Universal plasma</div>
+      </a>
+
+    </div>
+
+    <!-- CTA strip -->
+    <div style="margin-top:64px;padding:40px 44px;background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+      <div>
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:6px;">Ready to donate?</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.65;max-width:400px;">One donation can save up to three lives. It takes less than an hour and means everything to someone in need.</p>
+      </div>
+      <a href="{% url 'donation' %}" class="btn btn-primary">Start Donation →</a>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  @media(max-width:640px){
+    [style*="grid-template-columns:repeat(4,1fr)"]{grid-template-columns:repeat(2,1fr)!important;}
+  }
+</style>
+
+{%endblock%}

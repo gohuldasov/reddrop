@@ -1,0 +1,77 @@
+{%extends "navbarindex.html"%}
+{% load static %}
+{%block main_block%}
+
+<div style="padding:56px 0 100px;">
+  <div class="container">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:var(--red-light);color:var(--red);font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:14px;">
+          Your Activity
+        </div>
+        <h1 style="font-size:clamp(1.5rem,3vw,1.9rem);font-weight:800;letter-spacing:-.03em;margin-bottom:8px;">Donation History</h1>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.65;max-width:440px;">Track all your blood donation submissions and their current approval status.</p>
+      </div>
+      <a href="{% url 'donation' %}" class="btn btn-primary btn-sm">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        New Donation
+      </a>
+    </div>
+
+    {% if messages %}
+    <div id="django-messages" hidden>
+      {% for message in messages %}
+      <li data-tags="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="rd-table-wrapper" style="overflow-x:auto;">
+      <table class="rd-table">
+        <thead>
+          <tr>
+            <th>Disease / Condition</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Blood Group</th>
+            <th>Units</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr>
+            <td>{{ i.disease }}</td>
+            <td>{{ i.age }}</td>
+            <td style="text-transform:capitalize;">{{ i.gender }}</td>
+            <td><span style="font-weight:700;color:var(--red);font-family:'Syne',sans-serif;">{{ i.bloodgroup }}</span></td>
+            <td>{{ i.unit }}</td>
+            <td>
+              {% if i.status == 'Approved' %}
+              <span class="badge badge-green">{{ i.status }}</span>
+              {% elif i.status == 'Rejected' %}
+              <span class="badge badge-red">{{ i.status }}</span>
+              {% else %}
+              <span class="badge badge-amber">Pending</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" style="text-align:center;padding:72px 24px;color:var(--muted);">
+              <div style="font-size:2rem;margin-bottom:12px;">🩸</div>
+              <div style="font-weight:600;margin-bottom:6px;color:var(--ink);">No donations yet</div>
+              <div style="font-size:.85rem;margin-bottom:16px;">Your donation history will appear here once you submit.</div>
+              <a href="{% url 'donation' %}" class="btn btn-primary btn-sm">Make your first donation</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+{%endblock%}

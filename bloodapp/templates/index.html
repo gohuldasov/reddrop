@@ -1,0 +1,653 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedDrop — Blood Bank Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'assets/css/reddrop.css' %}">
+  <style>
+    /* ── Noise texture overlay for depth ── */
+    .noise {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* ── Hero bg ── */
+    .hero-wrap {
+      background: linear-gradient(165deg, #0A0F1E 0%, #111827 55%, #1a0a0a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-wrap::before {
+      content: '';
+      position: absolute;
+      right: -120px;
+      top: -120px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224, 32, 32, .12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-wrap::after {
+      content: '';
+      position: absolute;
+      left: -80px;
+      bottom: -80px;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220, 38, 38, .07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* ── Gradient mesh orb on hero image side ── */
+    .hero-orb {
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(ellipse, rgba(224, 32, 32, .18) 0%, transparent 60%);
+      pointer-events: none;
+      border-radius: 50%;
+    }
+
+    /* ── Top announcement bar ── */
+    .announce-bar {
+      background: linear-gradient(90deg, #7F1D1D, #E02020, #7F1D1D);
+      background-size: 200% 100%;
+      animation: shimmer 4s linear infinite;
+      color: rgba(255, 255, 255, .9);
+      font-size: .75rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 10px 20px;
+      letter-spacing: .02em;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: 100% 0;
+      }
+
+      100% {
+        background-position: -100% 0;
+      }
+    }
+
+    /* ── Public nav on dark hero ── */
+    .hero-nav {
+      position: relative;
+      z-index: 10;
+      padding: 0 32px;
+    }
+
+    .hero-nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .hero-nav__logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #fff;
+      letter-spacing: -.04em;
+    }
+
+    .hero-nav__logo span {
+      color: #FCA5A5;
+    }
+
+    .hero-nav__links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      list-style: none;
+    }
+
+    .hero-nav__links a {
+      display: block;
+      padding: 7px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: .84rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, .65);
+      transition: all .18s;
+    }
+
+    .hero-nav__links a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .hero-nav__actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-nav-ghost {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, .75);
+      border: 1px solid rgba(255, 255, 255, .18);
+      text-decoration: none;
+      transition: all .18s;
+    }
+
+    .btn-nav-ghost:hover {
+      background: rgba(255, 255, 255, .1);
+      color: #fff;
+      border-color: rgba(255, 255, 255, .35);
+    }
+
+    .btn-nav-primary {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 18px;
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--red);
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, .1);
+      transition: all .18s;
+      box-shadow: 0 4px 14px rgba(224, 32, 32, .4);
+    }
+
+    .btn-nav-primary:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    /* steps section */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .step-card {
+      position: relative;
+      padding: 32px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: all .2s var(--ease);
+    }
+
+    .step-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 16px;
+      letter-spacing: -.06em;
+    }
+
+    .step-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: .84rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    @media(max-width:768px) {
+
+      .hero-nav__links,
+      .hero-nav__actions {
+        display: none;
+      }
+
+      .steps-row,
+      .features-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  {% if messages %}
+  <div id="django-messages" hidden>
+    {% for message in messages %}
+    <li data-tags="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── Announcement bar ── -->
+  <div class="announce-bar">
+    🩸 &nbsp;Every donation can save up to 3 lives &nbsp;·&nbsp; Register today and make a difference
+  </div>
+
+  <!-- ── Hero Section ── -->
+  <section class="hero-wrap">
+    <div class="noise"></div>
+    <div class="hero-orb"></div>
+
+    <!-- Nav -->
+    <nav class="hero-nav">
+      <div class="hero-nav__inner">
+        <a href="{% url 'index' %}" class="hero-nav__logo">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z" />
+          </svg>
+          Red<span>Drop</span>
+        </a>
+        <ul class="hero-nav__links">
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#why">Why donate</a></li>
+          <li><a href="{% url 'signin' %}">Sign in</a></li>
+        </ul>
+        <div class="hero-nav__actions">
+          <a href="{% url 'signin' %}" class="btn-nav-ghost">Sign in</a>
+          <a href="{% url 'register' %}" class="btn-nav-primary">Get started</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero content -->
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="hero-grid">
+        <!-- Left col -->
+        <div>
+          <div class="hero-eyebrow"
+            style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);border-color:rgba(255,255,255,.12);">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z" />
+            </svg>
+            Blood Bank Platform
+          </div>
+          <h1 class="hero-title" style="color:#fff;">
+            Give blood.<br><em style="color:#FCA5A5;">Give life.</em><br>Save three.
+          </h1>
+          <p class="hero-desc" style="color:rgba(255,255,255,.55);">
+            RedDrop connects donors and recipients with speed and transparency. Register, donate, and track your impact
+            — all in one place.
+          </p>
+          <div class="hero-actions">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-xl">
+              Start Donating
+              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a href="{% url 'signin' %}" class="btn btn-xl"
+              style="background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.18);">
+              Sign in
+            </a>
+          </div>
+
+          <!-- Trust badges -->
+          <div style="display:flex;align-items:center;gap:20px;margin-top:40px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="display:flex;">
+                {% for i in "123" %}
+                <div
+                  style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FCA5A5,#E02020);border:2px solid rgba(255,255,255,.2);margin-left:-8px;first:margin-left:0;">
+                </div>
+                {% endfor %}
+              </div>
+              <span style="font-size:.78rem;color:rgba(255,255,255,.5);">500+ donors this month</span>
+            </div>
+            <div style="width:1px;height:20px;background:rgba(255,255,255,.12);"></div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" fill="#4ADE80" viewBox="0 0 24 24">
+                <path
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  stroke="none" fill-rule="evenodd" clip-rule="evenodd" />
+              </svg>
+              <span style="font-size:.78rem;color:rgba(255,255,255,.5);">Safe &amp; verified</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right col — image with floating card -->
+        <div class="hero-img-wrap">
+          <div style="position:relative;width:100%;max-width:460px;">
+            <div
+              style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:24px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.4);">
+              <img
+                src="{% static 'assets/images/hero-donation.jpg' %}"
+                alt="Donor at modern blood donation clinic"
+                style="width:100%;display:block;border-radius:24px;object-fit:cover;max-height:400px;">
+            </div>
+            <!-- Float card -->
+            <div
+              style="position:absolute;bottom:-18px;left:-24px;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:16px 20px;box-shadow:0 20px 48px rgba(0,0,0,.2);display:flex;align-items:center;gap:14px;">
+              <div
+                style="width:44px;height:44px;background:var(--red-light);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z" />
+                </svg>
+              </div>
+              <div>
+                <div
+                  style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;color:var(--red);line-height:1;">
+                  1,200+</div>
+                <div style="font-size:.7rem;color:var(--muted);margin-top:2px;font-weight:500;">Lives saved</div>
+              </div>
+            </div>
+            <!-- Float card 2 -->
+            <div
+              style="position:absolute;top:-16px;right:-16px;background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);border-radius:12px;padding:12px 16px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;align-items:center;gap:10px;">
+              <div
+                style="width:8px;height:8px;background:#4ADE80;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(74,222,128,.2);">
+              </div>
+              <span style="font-size:.75rem;font-weight:600;color:var(--ink);">Blood bank active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wave bottom -->
+    <div style="position:relative;margin-top:-1px;">
+      <svg viewBox="0 0 1440 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;">
+        <path d="M0 56L1440 56L1440 24C1200 56 960 0 720 0C480 0 240 56 0 24L0 56Z" fill="#F7F8FC" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- ── Stats Row ── -->
+  <section style="background:var(--bg);padding:0 0 80px;">
+    <div class="container">
+      <div class="stats-row" style="margin-top:-8px;">
+        <div class="stats-row__item">
+          <div class="stats-row__num">8</div>
+          <div class="stats-row__label">Blood types supported</div>
+        </div>
+        <div class="stats-row__item">
+          <div class="stats-row__num">3×</div>
+          <div class="stats-row__label">Lives per donation</div>
+        </div>
+        <div class="stats-row__item">
+          <div class="stats-row__num">24h</div>
+          <div class="stats-row__label">Request turnaround</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ── -->
+  <section id="how" style="background:var(--surface);padding:88px 0;border-top:1px solid var(--border);">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:56px;">
+        <div class="section-label" style="margin-bottom:16px;">How it works</div>
+        <h2
+          style="font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.04em;margin-bottom:14px;">
+          Three steps. That's all.</h2>
+        <p style="color:var(--muted);max-width:440px;margin:0 auto;font-size:.95rem;line-height:1.75;">From sign-up to
+          saving lives, the process is fast, safe, and completely transparent.</p>
+      </div>
+      <div class="steps-row">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-title">Create your account</div>
+          <p class="step-desc">Register with your email. Verification takes under a minute. Your data stays private and
+            secure.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-title">Submit a donation</div>
+          <p class="step-desc">Fill in your blood type, health details, and location. Our team reviews and approves
+            within 24 hours.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-title">Track your impact</div>
+          <p class="step-desc">Watch your donation status update in real time. Know exactly how you're helping save
+            lives today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Visual split — doctor image + trust stats ── -->
+  <section style="background:var(--surface);padding:88px 0;border-top:1px solid var(--border);">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;">
+          <!-- Image side -->
+          <div style="position:relative;">
+            <div style="border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(10,15,30,.12);">
+              <img src="{% static 'assets/images/donor-care.jpg' %}" alt="Clinician caring for blood donor"
+                style="width:100%;display:block;object-fit:cover;max-height:480px;">
+            </div>
+            <!-- Floating badge -->
+            <div
+              style="position:absolute;bottom:24px;right:-20px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:14px;">
+              <div
+                style="width:44px;height:44px;background:var(--red-light);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+              </div>
+              <div>
+                <div
+                  style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--red);line-height:1;">
+                  500 ml</div>
+                <div style="font-size:.7rem;color:var(--muted);margin-top:2px;font-weight:500;">per donation saves 3
+                  lives</div>
+              </div>
+            </div>
+          </div>
+          <!-- Text side -->
+          <div>
+            <div class="section-label" style="margin-bottom:16px;">Our mission</div>
+            <h2
+              style="font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;letter-spacing:-.04em;line-height:1.15;margin-bottom:20px;">
+              Safe. Transparent.<br>Life-changing.</h2>
+            <p style="color:var(--muted);font-size:.95rem;line-height:1.8;margin-bottom:32px;">RedDrop connects verified
+              donors with patients who need blood the most — managed by trained professionals and backed by real-time
+              inventory data.</p>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div
+                  style="width:36px;height:36px;background:var(--red-light);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:.9rem;color:var(--ink);margin-bottom:3px;">Admin-verified
+                    donations</div>
+                  <div style="font-size:.85rem;color:var(--muted);line-height:1.6;">Every submission is reviewed before
+                    it reaches the blood bank.</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div
+                  style="width:36px;height:36px;background:var(--red-light);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:.9rem;color:var(--ink);margin-bottom:3px;">Real-time stock
+                    visibility</div>
+                  <div style="font-size:.85rem;color:var(--muted);line-height:1.6;">Patients and staff always know
+                    what's available across all 8 blood types.</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:flex-start;gap:14px;">
+                <div
+                  style="width:36px;height:36px;background:var(--red-light);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                  <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div>
+                  <div style="font-weight:600;font-size:.9rem;color:var(--ink);margin-bottom:3px;">Fast emergency
+                    requests</div>
+                  <div style="font-size:.85rem;color:var(--muted);line-height:1.6;">Blood requests are processed rapidly
+                    so urgent needs are never left waiting.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Why RedDrop (features grid) ── -->
+    <section id="why" style="background:var(--bg);padding:88px 0;border-top:1px solid var(--border);">
+      <div class="container">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start;">
+          <div style="position:sticky;top:calc(var(--nav-h) + 24px);">
+            <div class="section-label">Why RedDrop</div>
+            <h2
+              style="font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3vw,2rem);font-weight:800;letter-spacing:-.04em;margin-bottom:16px;line-height:1.15;">
+              Built for real people. Not just hospitals.</h2>
+            <p style="color:var(--muted);font-size:.9rem;line-height:1.75;margin-bottom:28px;">We designed RedDrop to be
+              intuitive for donors, transparent for admins, and life-saving for patients.</p>
+            <a href="{% url 'register' %}" class="btn btn-primary">Join now →</a>
+          </div>
+          <div class="features-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="feature-card">
+              <div class="feature-card__icon">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <div class="feature-card__title">Verified donors</div>
+              <p class="feature-card__desc">Every donation goes through admin review to ensure safety and accuracy.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-card__icon">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <div class="feature-card__title">Live inventory</div>
+              <p class="feature-card__desc">Real-time blood stock tracking across all 8 blood types — always up-to-date.
+              </p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-card__icon">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 2C12 2 5 9.5 5 14a7 7 0 0014 0c0-4.5-7-12-7-12z" />
+                </svg>
+              </div>
+              <div class="feature-card__title">All blood types</div>
+              <p class="feature-card__desc">Manage and request O+, O−, A+, A−, B+, B−, AB+, and AB− blood types with
+                ease.</p>
+            </div>
+            <div class="feature-card">
+              <div class="feature-card__icon">
+                <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div class="feature-card__title">Fast approval</div>
+              <p class="feature-card__desc">Admin dashboard streamlines review so urgent requests get fulfilled quickly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── CTA Banner ── -->
+    <section style="background:var(--bg);padding:0 0 100px;">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="section-label"
+            style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.15);margin-bottom:20px;">
+            Ready?</div>
+          <h2
+            style="font-family:'Syne',sans-serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;letter-spacing:-.05em;color:#fff;margin-bottom:16px;line-height:1.1;">
+            One donation.<br>Three lives saved.</h2>
+          <p style="color:rgba(255,255,255,.55);max-width:420px;margin:0 auto 36px;font-size:.95rem;line-height:1.75;">
+            Join thousands of donors who have already made a difference. It takes 10 minutes and lasts a lifetime.</p>
+          <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+            <a href="{% url 'register' %}" class="btn btn-xl btn-primary"
+              style="box-shadow:0 8px 28px rgba(224,32,32,.4);">Create account</a>
+            <a href="{% url 'signin' %}" class="btn btn-xl"
+              style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer class="rd-footer">
+      <div class="container">
+        <div class="rd-footer__logo">Red<span>Drop</span></div>
+        <p style="font-size:.82rem;max-width:320px;margin-top:8px;line-height:1.75;color:rgba(255,255,255,.35);">A
+          digital solution to manage blood donations with transparency and care.</p>
+        <div class="rd-footer__copy">© {% now "Y" %} RedDrop. All rights reserved.</div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        const hidden = document.getElementById('django-messages');
+        if (!hidden) return;
+        const items = hidden.querySelectorAll('li');
+        if (!items.length) return;
+        const container = document.createElement('div');
+        container.className = 'rd-toast-container';
+        document.body.appendChild(container);
+        items.forEach(function (item) {
+          const tags = item.dataset.tags || '';
+          const cls = tags.includes('error') ? 'error' : tags.includes('success') ? 'success' : 'info';
+          const toast = document.createElement('div');
+          toast.className = 'rd-toast ' + cls;
+          toast.innerHTML = '<span class="rd-toast-icon">' + (cls === 'error' ? '✕' : '✓') + '</span><div class="rd-toast-body"><div class="rd-toast-title">' + item.textContent + '</div></div><button class="rd-toast-close" onclick="this.closest(\'.rd-toast\').remove()">✕</button>';
+          container.appendChild(toast);
+          setTimeout(function () { toast.remove(); }, 5000);
+        });
+      })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,96 @@
+{%extends "navbaradmin.html"%}
+{% load static %}
+{%block main_block%}
+
+<div style="padding:56px 0 100px;">
+  <div class="container">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:var(--red-light);color:var(--red);font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:14px;">
+          Admin View
+        </div>
+        <h1 style="font-size:clamp(1.5rem,3vw,1.9rem);font-weight:800;letter-spacing:-.03em;margin-bottom:8px;">Donation Records</h1>
+        <p style="color:var(--muted);font-size:.9rem;line-height:1.65;">Review all submitted blood donation applications and approve or reject them.</p>
+      </div>
+      <a href="{% url 'adminbloodadd' %}" class="btn btn-primary btn-sm">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+        Add Stock
+      </a>
+    </div>
+
+    {% if messages %}
+    <div id="django-messages" hidden>
+      {% for message in messages %}
+      <li data-tags="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="rd-table-wrapper" style="overflow-x:auto;">
+      <table class="rd-table">
+        <thead>
+          <tr>
+            <th>Donor</th>
+            <th>Disease</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Address</th>
+            <th>Blood Group</th>
+            <th>Units</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in data %}
+          <tr>
+            <td style="font-weight:600;">{{ i.donor }}</td>
+            <td>{{ i.disease }}</td>
+            <td>{{ i.age }}</td>
+            <td style="text-transform:capitalize;">{{ i.gender }}</td>
+            <td style="max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ i.address }}">{{ i.address }}</td>
+            <td><span style="font-weight:700;color:var(--red);">{{ i.bloodgroup }}</span></td>
+            <td>{{ i.unit }}</td>
+            <td style="white-space:nowrap;">{{ i.donation_date }}</td>
+            <td>
+              {% if i.status == 'Approved' %}
+              <span class="badge badge-green">{{ i.status }}</span>
+              {% elif i.status == 'Rejected' %}
+              <span class="badge badge-red">{{ i.status }}</span>
+              {% else %}
+              <span class="badge badge-amber">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if i.status == 'pending' or i.status == 'Pending' %}
+              <div style="display:flex;gap:6px;">
+                <a href="{% url 'donationaccept' i.id %}" class="btn btn-sm" style="background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;padding:5px 12px;">
+                  Approve
+                </a>
+                <a href="{% url 'donationreject' i.id %}" class="btn btn-sm" style="background:var(--red-light);color:var(--red);border:1px solid var(--red-mid);padding:5px 12px;">
+                  Reject
+                </a>
+              </div>
+              {% else %}
+              <span style="color:var(--muted);font-size:.82rem;">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" style="text-align:center;padding:64px;color:var(--muted);">
+              <div style="margin-bottom:8px;font-size:1.5rem;">📋</div>
+              No donation records found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+{%endblock%}

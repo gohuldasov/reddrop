@@ -1,0 +1,54 @@
+{%extends "navbarblood.html"%}
+{% load static %}
+{%block main_block%}
+
+<div style="padding:56px 0 100px;">
+  <div class="container" style="max-width:860px;">
+
+    <div style="background:linear-gradient(135deg,#111827,#1f2937);border-radius:var(--radius-lg);padding:56px 52px;margin-bottom:36px;display:flex;align-items:center;gap:52px;flex-wrap:wrap;">
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(4rem,8vw,6rem);color:#FCA5A5;line-height:1;flex-shrink:0;">
+        O−
+      </div>
+      <div style="color:#fff;flex:1;min-width:220px;">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(220,38,38,.25);color:#FCA5A5;font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;margin-bottom:16px;">
+          Universal Donor
+        </div>
+        <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:14px;">O Negative</h1>
+        <p style="opacity:.75;line-height:1.8;max-width:480px;font-size:.95rem;">O negative is the universal donor blood type — anyone can receive it in an emergency. It's one of the most critical types to have in stock, yet only about 7% of people have it.</p>
+        <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="{% url 'donation' %}" class="btn btn-primary">Donate Now</a>
+          <a href="{% url 'bloodtype' %}" class="btn" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);">All Blood Types</a>
+        </div>
+      </div>
+      <img src="{% static 'assets/images/blood-emblem.jpg' %}" alt="Blood group emblem" style="height:150px;width:150px;object-fit:cover;border-radius:var(--radius-lg);box-shadow:0 16px 40px rgba(0,0,0,.35);flex-shrink:0;">
+    </div>
+
+    <div class="card" style="padding:36px 40px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:28px;">
+        <span style="display:inline-flex;align-items:center;gap:6px;background:var(--red-light);color:var(--red);font-size:.78rem;font-weight:700;padding:5px 14px;border-radius:999px;">Quick Facts</span>
+        <h2 style="font-size:1.1rem;font-weight:700;color:var(--ink);">What you should know about O−</h2>
+      </div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:14px;">
+        <li style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--bg);border-radius:var(--radius);">
+          <div style="width:26px;height:26px;background:var(--red-light);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+          <span style="font-size:.9rem;color:var(--ink-mid);line-height:1.7;">Only 7% of the population have type O− blood, making it one of the rarest and most needed types.</span>
+        </li>
+        <li style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--bg);border-radius:var(--radius);">
+          <div style="width:26px;height:26px;background:var(--red-light);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+          <span style="font-size:.9rem;color:var(--ink-mid);line-height:1.7;">O− red cells can be given to patients of any blood type — the ultimate emergency resource.</span>
+        </li>
+        <li style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--bg);border-radius:var(--radius);">
+          <div style="width:26px;height:26px;background:var(--red-light);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+          <span style="font-size:.9rem;color:var(--ink-mid);line-height:1.7;">Used in emergency transfusions when blood type is unknown — saves lives before testing is possible.</span>
+        </li>
+        <li style="display:flex;gap:14px;align-items:flex-start;padding:16px 20px;background:var(--bg);border-radius:var(--radius);">
+          <div style="width:26px;height:26px;background:var(--red-light);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+          <span style="font-size:.9rem;color:var(--ink-mid);line-height:1.7;">O− donors can only receive O− blood. Supply is chronically short — please donate regularly if you are O−.</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+{%endblock%}
