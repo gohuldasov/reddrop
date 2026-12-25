@@ -232,6 +232,18 @@
       line-height: 1.65;
     }
 
+    .hero-avatar-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FCA5A5, #E02020);
+      border: 2px solid rgba(255, 255, 255, .2);
+    }
+
+    .hero-avatar-dot + .hero-avatar-dot {
+      margin-left: -8px;
+    }
+
     .mission-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -357,9 +369,7 @@
             <div style="display:flex;align-items:center;gap:8px;">
               <div style="display:flex;">
                 {% for i in "123" %}
-                <div
-                  style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FCA5A5,#E02020);border:2px solid rgba(255,255,255,.2);{% if not forloop.first %}margin-left:-8px;{% endif %}">
-                </div>
+                <div class="hero-avatar-dot"></div>
                 {% endfor %}
               </div>
               <span style="font-size:.78rem;color:rgba(255,255,255,.5);">500+ donors this month</span>
@@ -672,8 +682,27 @@
           const cls = tags.includes('error') ? 'error' : tags.includes('success') ? 'success' : 'info';
           const toast = document.createElement('div');
           toast.className = 'rd-toast ' + cls;
-          toast.innerHTML = '<span class="rd-toast-icon">' + (cls === 'error' ? '✕' : '✓') + '</span><div class="rd-toast-body"><div class="rd-toast-title"></div></div><button class="rd-toast-close" onclick="this.closest(\'.rd-toast\').remove()">✕</button>';
-          toast.querySelector('.rd-toast-title').textContent = item.textContent;
+
+          const icon = document.createElement('span');
+          icon.className = 'rd-toast-icon';
+          icon.textContent = cls === 'error' ? '✕' : '✓';
+
+          const body = document.createElement('div');
+          body.className = 'rd-toast-body';
+          const title = document.createElement('div');
+          title.className = 'rd-toast-title';
+          title.textContent = item.textContent;
+          body.appendChild(title);
+
+          const closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'rd-toast-close';
+          closeBtn.textContent = '✕';
+          closeBtn.addEventListener('click', function () { toast.remove(); });
+
+          toast.appendChild(icon);
+          toast.appendChild(body);
+          toast.appendChild(closeBtn);
           container.appendChild(toast);
           setTimeout(function () { toast.remove(); }, 5000);
         });
