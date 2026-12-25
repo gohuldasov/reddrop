@@ -232,16 +232,45 @@
       line-height: 1.65;
     }
 
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .why-sticky {
+      position: sticky;
+      top: calc(var(--nav-h) + 24px);
+    }
+
     @media(max-width:768px) {
 
-      .hero-nav__links,
-      .hero-nav__actions {
+      .hero-nav {
+        padding: 0 16px;
+      }
+
+      .hero-nav__links {
         display: none;
       }
 
       .steps-row,
-      .features-grid {
+      .features-grid,
+      .mission-grid,
+      .why-grid {
         grid-template-columns: 1fr !important;
+        gap: 32px !important;
+      }
+
+      .why-sticky {
+        position: static;
       }
     }
   </style>
@@ -250,11 +279,11 @@
 <body>
 
   {% if messages %}
-  <div id="django-messages" hidden>
+  <ul id="django-messages" hidden>
     {% for message in messages %}
     <li data-tags="{{ message.tags }}">{{ message }}</li>
     {% endfor %}
-  </div>
+  </ul>
   {% endif %}
 
   <!-- ── Announcement bar ── -->
@@ -329,7 +358,7 @@
               <div style="display:flex;">
                 {% for i in "123" %}
                 <div
-                  style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FCA5A5,#E02020);border:2px solid rgba(255,255,255,.2);margin-left:-8px;first:margin-left:0;">
+                  style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FCA5A5,#E02020);border:2px solid rgba(255,255,255,.2);{% if not forloop.first %}margin-left:-8px;{% endif %}">
                 </div>
                 {% endfor %}
               </div>
@@ -452,7 +481,7 @@
   <!-- ── Visual split — doctor image + trust stats ── -->
   <section style="background:var(--surface);padding:88px 0;border-top:1px solid var(--border);">
       <div class="container">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;">
+        <div class="mission-grid">
           <!-- Image side -->
           <div style="position:relative;">
             <div style="border-radius:24px;overflow:hidden;box-shadow:0 24px 64px rgba(10,15,30,.12);">
@@ -461,7 +490,7 @@
             </div>
             <!-- Floating badge -->
             <div
-              style="position:absolute;bottom:24px;right:-20px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:14px;">
+              style="position:absolute;bottom:20px;right:16px;background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:14px;">
               <div
                 style="width:44px;height:44px;background:var(--red-light);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="var(--red)" stroke-width="2">
@@ -539,8 +568,8 @@
     <!-- ── Why RedDrop (features grid) ── -->
     <section id="why" style="background:var(--bg);padding:88px 0;border-top:1px solid var(--border);">
       <div class="container">
-        <div style="display:grid;grid-template-columns:1fr 2fr;gap:64px;align-items:start;">
-          <div style="position:sticky;top:calc(var(--nav-h) + 24px);">
+        <div class="why-grid">
+          <div class="why-sticky">
             <div class="section-label">Why RedDrop</div>
             <h2
               style="font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3vw,2rem);font-weight:800;letter-spacing:-.04em;margin-bottom:16px;line-height:1.15;">
@@ -643,7 +672,8 @@
           const cls = tags.includes('error') ? 'error' : tags.includes('success') ? 'success' : 'info';
           const toast = document.createElement('div');
           toast.className = 'rd-toast ' + cls;
-          toast.innerHTML = '<span class="rd-toast-icon">' + (cls === 'error' ? '✕' : '✓') + '</span><div class="rd-toast-body"><div class="rd-toast-title">' + item.textContent + '</div></div><button class="rd-toast-close" onclick="this.closest(\'.rd-toast\').remove()">✕</button>';
+          toast.innerHTML = '<span class="rd-toast-icon">' + (cls === 'error' ? '✕' : '✓') + '</span><div class="rd-toast-body"><div class="rd-toast-title"></div></div><button class="rd-toast-close" onclick="this.closest(\'.rd-toast\').remove()">✕</button>';
+          toast.querySelector('.rd-toast-title').textContent = item.textContent;
           container.appendChild(toast);
           setTimeout(function () { toast.remove(); }, 5000);
         });
